@@ -1,0 +1,10 @@
+id = "before-after"
+name = "Before & After"
+version = "0.1.0"
+contract = "1.15"
+description = "Save and compare before and after screenshots beside a session."
+license = "MIT"
+homepage = "https://github.com/dbpolito/opencode-before-after"
+
+[[stores]]
+name = "publication"

@@ -1,0 +1,39 @@
+{
+  "name": "opencode-before-after",
+  "version": "0.1.0",
+  "description": "Save and compare before/after screenshots beside an OpenCode session.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dbpolito/opencode-before-after.git"
+  },
+  "keywords": ["opencode", "opencode-plugin", "screenshots", "before-after"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./rpc": "./dist/rpc.js",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build && bun build src/index.ts src/rpc.ts --target=node --external '@opencode/*' --external zod --outdir dist",
+    "check": "tsc --noEmit && bun test && bun run build",
+    "prepublishOnly": "bun run check"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.4.4",
+    "effect": "4.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^24.0.0",
+    "solid-js": "^1.9.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}
