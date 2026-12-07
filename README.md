@@ -1,77 +1,67 @@
-# Before & After for OpenCode
+# Before & After
 
-Save before/after screenshots to an OpenCode session and compare them in a side panel. The **Before & After · 2 comparisons** pill opens the panel beside the conversation. Pick a review and viewport, then drag anywhere on the image to move the split. Hover over the image to reveal the drag handle. In Desktop, the divider also responds to the arrow keys. In Rune, use the **Before**, **Split**, and **After** buttons for keyboard access.
+Compare screenshots beside your conversation in **OpenCode Desktop (Electron)** and **OpenCode Rune**. Ask the agent for a before and an after shot, then drag the divider to see what changed. The comparison stays with the session.
 
-### Browse and manage comparisons
+[npm](https://www.npmjs.com/package/opencode-before-after) · [Agent tool](https://github.com/dbpolito/opencode-before-after/blob/main/docs/tools.md) · [MIT license](https://github.com/dbpolito/opencode-before-after/blob/main/LICENSE)
 
-- Every before/after pair gets its own card, even when several pairs are published together. Expand or collapse cards independently.
-- The fixed toolbar filters cards by device and sets their canvas size.
-- Set **Canvas size** to **Fit**, **Fit width**, or a fixed zoom. Scroll to inspect any part of the enlarged canvas.
-- Use a card's **⋯** menu to archive, restore, or delete that pair. Deletion requires confirmation and removes its two saved PNGs.
+![Before & After in Rune, comparing the settings page beside the conversation](https://raw.githubusercontent.com/dbpolito/opencode-before-after/main/screenshots/rune-desktop.png)
 
 ## Install
 
-Before & After requires **Node.js 24 or later** on the app's `PATH`. It supports local workspaces.
+The plugin works in local workspaces and needs Node.js 24 or later on the app's `PATH`.
 
-1. **OpenCode Desktop (2.4.4 or later):** Once the package is available on npm, run `opencode plugin add opencode-before-after`. Desktop loads the panel and publishing tool from the package.
-2. **OpenCode Rune (contract 1.15):** Download [before-after-rune.zip](https://github.com/dbpolito/opencode-before-after/releases/latest/download/before-after-rune.zip) and extract it into Rune's plugins directory:
+### OpenCode Desktop (Electron)
 
-   | Platform | Plugins directory |
-   | --- | --- |
-   | macOS | `~/Library/Application Support/rune-opencode/plugins/` |
-   | Windows | `%APPDATA%\rune-opencode\plugins\` |
-   | Linux | `${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode/plugins/` |
+```sh
+opencode plugin add opencode-before-after
+```
 
-   Quit and reopen Rune, approve Before & After, and run `/before-after` in a local session. Rune includes its own publishing tool and does not need the npm package.
+Desktop 2.4.4 or later loads the panel and publishing tool from the npm package.
 
-**Update:** Run `opencode plugin update opencode-before-after` for Desktop. For Rune, replace the plugin folder with the latest ZIP.
+### OpenCode Rune
 
-### Try it from a checkout
+Rune needs a build with the JavaScript plugin API (contract 1.15). [Download the ZIP](https://github.com/dbpolito/opencode-before-after/releases/latest/download/before-after-rune.zip) and copy the extracted `before-after` folder into Rune's plugins directory:
 
-Rune can load the `plugins/before-after` directory directly:
+| Platform | Rune plugins directory |
+| --- | --- |
+| macOS | `~/Library/Application Support/rune-opencode/plugins/` |
+| Windows | `%APPDATA%\rune-opencode\plugins\` |
+| Linux | `${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode/plugins/` |
+
+Reopen Rune and approve **Before & After**. Rune loads the folder directly and does not need the npm package.
+
+### Update
+
+- **Electron:** Run `opencode plugin update opencode-before-after`.
+- **Rune:** Replace the plugin folder with the one from the new ZIP and approve the update.
+
+## Compare a change
+
+In a local session, ask your agent something like:
+
+> Tighten the spacing on /settings. Before editing, capture it at 1440×900 and 390×844. After the change, capture both sizes again with the same data, theme, scroll position, and device scale. Save both pairs to Before & After.
+
+Click the **Before & After · 2 comparisons** pill above the composer, or run `/before-after` to open the panel. Each viewport gets its own card. Drag anywhere on the image to move the split. Use the toolbar to filter by device or change the canvas zoom. The card's **⋯** menu lets you archive, restore, or delete that pair.
+
+In Desktop, focus the divider and use the arrow keys. In Rune, use the **Before**, **Split**, and **After** buttons.
+
+Capture the baseline before the first edit. If the edit already happened, use a known earlier revision in a separate checkout and label it. If there's no reliable baseline, leave the comparison unpublished.
+
+The agent calls `before_after.publish` (`rune.before_after_publish` in Rune) with matching PNGs. See [tool inputs and examples](https://github.com/dbpolito/opencode-before-after/blob/main/docs/tools.md).
+
+## Your data
+
+The plugin copies published PNGs into app data, so you can remove the workspace copies. Comparisons survive restarts. Electron and Rune keep separate local stores.
+
+## Development
+
+Run `bun install && bun run check` for type checking, storage tests, and the Desktop build. To try the Desktop build, add the checkout's absolute path to `plugins` in your global `opencode.json` or `opencode.jsonc`.
+
+Rune can load the plugin directly from a checkout:
 
 ```sh
 "/Applications/OpenCode (Rune).app/Contents/MacOS/opencode-desktop" \
   --plugin-dir "$PWD/plugins/before-after" --plugin-hot
 ```
 
-For Desktop, run `bun install && bun run build`, then add the checkout's absolute path to `plugins` in your global `opencode.json` or `opencode.jsonc`.
-
-## Capture and publish
-
-> Tighten the spacing on /settings. Before editing, capture screenshots at 1440×900 and 390×844. Capture the same views after the change, keeping the data, theme, and scroll position the same. Save both comparisons to Before & After.
-
-Capture **before the first edit**. When the change already exists, capture from a known earlier revision in a separate checkout and include the revision in `baselineRevision`. If there is no reliable baseline, tell the user and leave the comparison unpublished.
-
-Use the browser tools to capture PNGs and save them inside the calling session's workspace. If the tools save to a temporary directory or a separate baseline checkout, copy the PNGs into the session workspace before calling the tool. Match the device scale as well as the viewport, and use a distinct path for each capture.
-
-Call `before_after.publish` (shown as `rune.before_after_publish` in Rune) with the paths:
-
-```json
-{
-  "title": "Settings spacing",
-  "comparisons": [
-    {
-      "viewport": "1440×900",
-      "preset": "desktop",
-      "before": ".screenshots/settings-desktop-before.png",
-      "after": ".screenshots/settings-desktop-after.png"
-    },
-    {
-      "viewport": "390×844",
-      "before": ".screenshots/settings-mobile-before.png",
-      "after": ".screenshots/settings-mobile-after.png"
-    }
-  ]
-}
-```
-
-The tool accepts 1–8 uniquely labeled viewport pairs per review. Each screenshot must be a still PNG of up to 4 MiB and 16 megapixels, with neither side exceeding 8192 pixels. Each pair must have equal pixel dimensions. Relative and absolute paths inside the workspace are accepted.
-
-Either image can also be an object like `{"base64":"<PNG bytes encoded in base64>"}`. Inline images share a 2 MiB decoded limit per call; use paths for larger captures. Optionally include a `preset` (for example, `iphone-16` or `ipad-air-11`) or `viewportSize: { "width": 393, "height": 852 }` in CSS pixels. This lets device filtering work even when a screenshot uses a higher device pixel ratio.
-
-A successful publish copies the PNGs into app data, keyed by session. You can remove the workspace copies afterward. Reviews survive restarts in the client where they were published; Rune and Desktop keep separate stores. This MVP leaves capture to the agent and does not generate pixel diffs or store review notes.
-
-## Development
-
-Run `bun run check` for TypeScript, storage tests, and the Desktop build. See [Releasing](https://github.com/dbpolito/opencode-before-after/blob/main/docs/releasing.md) for the GitHub and npm steps.
+See the [release and publishing steps](https://github.com/dbpolito/opencode-before-after/blob/main/docs/releasing.md).
