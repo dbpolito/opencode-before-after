@@ -64,4 +64,21 @@ jobs:
 
       - run: npm install --global npm@11
       - run: bun install --frozen-lockfile
+      - name: Verify the Rune plugin in the npm tarball
+        run: |
+          npm pack --dry-run --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const read = path => readFileSync(path, "utf8");
+          const pkg = JSON.parse(read("package.json"));
+          const manifest = pkg.exports["./gui-experimental"].slice(2);
+          const [pack] = Object.values(JSON.parse(read(process.env.RUNNER_TEMP + "/pack.json")));
+          for (const path of [manifest, manifest.replace(/plugin\.toml$/, "init.js")]) {
+            if (!pack.files.some(file => file.path === path)) throw new Error("Missing " + path);
+          }
+          if (!read(manifest).includes('version = "' + pkg.version + '"')) {
+            throw new Error("Rune and npm versions differ");
+          }
+          NODE
+
       - run: npm publish --access public

@@ -1,6 +1,6 @@
 id = "before-after"
 name = "Before & After"
-version = "0.1.2"
+version = "0.2.0"
 contract = "1.15"
 capabilities = ["process"]
 description = "Save and compare before and after screenshots beside a session."
