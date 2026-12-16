@@ -1,6 +1,6 @@
 {
   "name": "opencode-before-after",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Save and compare before/after screenshots beside an OpenCode session.",
   "license": "MIT",
   "repository": {
