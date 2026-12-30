@@ -4,7 +4,7 @@ const timeline = require("./timeline");
 const captures = require("./captures");
 
 module.exports = plugin.defineWindow((ctx) => {
-  const { Dialog, Images, Sessions } = ctx.services;
+  const { Dialog, Images, Server, Sessions } = ctx.services;
   const changed = ctx.CreateSignal();
   const blocks = new Map();
   let gallery;
@@ -46,15 +46,20 @@ module.exports = plugin.defineWindow((ctx) => {
     for (const pair of block.pairs) {
       if (!active()) return;
       try {
-        const result = await captures.load(ctx.services, block.owner, pair, active);
-        if (!active()) return;
-        pair.width = result.width;
-        pair.height = result.height;
-        pair.beforeImage = Images.FromEncoded(result.before);
-        pair.afterImage = Images.FromEncoded(result.after);
+        if (block.remote) {
+          const loadImage = path => Images.Load(captures.remoteSource(Server, block.owner.directory, path));
+          pair.beforeImage = loadImage(pair.before);
+          pair.afterImage = loadImage(pair.after);
+        } else {
+          const result = await captures.load(ctx.services, block.owner, pair, active);
+          if (!active()) return;
+          pair.beforeImage = Images.FromEncoded(result.before);
+          pair.afterImage = Images.FromEncoded(result.after);
+          pair.save = result.save;
+        }
         if (!pair.beforeImage || !pair.afterImage) throw new Error("Unable to decode these PNGs.");
-        pair.save = result.save;
       } catch (error) {
+        pair.save = undefined;
         pair.error = error.message;
       }
       changed.Fire();
@@ -65,12 +70,23 @@ module.exports = plugin.defineWindow((ctx) => {
     if (pair.error) return "failed";
     if (!pair.beforeImage || !pair.afterImage) return "loading";
     const states = [Images.State(pair.beforeImage), Images.State(pair.afterImage)];
-    if (states.some(state => state.status === "failed")) {
+    const failed = states.findIndex(state => state.status === "failed");
+    if (failed !== -1) {
       pair.save = undefined;
-      pair.error = "Could not decode the screenshots.";
+      pair.error = "Cannot load screenshot: " + (failed === 0 ? pair.before : pair.after);
       return "failed";
     }
     if (!states.every(state => state.status === "loaded")) return "loading";
+    if (!pair.ready) {
+      try {
+        Object.assign(pair, captures.imageSize(states[0], states[1]));
+        pair.ready = true;
+      } catch (error) {
+        pair.save = undefined;
+        pair.error = error.message;
+        return "failed";
+      }
+    }
     // Save only after both PNGs have decoded. Drop the byte buffers once saved.
     if (pair.save) {
       const save = pair.save;
@@ -129,7 +145,7 @@ module.exports = plugin.defineWindow((ctx) => {
   }
 
   function label(pair) {
-    return pair.viewport || (pair.beforeImage ? `${pair.width}×${pair.height}` : pair.before);
+    return pair.viewport || (pair.ready ? `${pair.width}×${pair.height}` : pair.before);
   }
 
   function thumbnails(view, block) {
@@ -167,6 +183,10 @@ module.exports = plugin.defineWindow((ctx) => {
       const owner = Sessions.Routed();
       if (owner?.id !== sessionId) return null;
       let block = blocks.get(code);
+      if (block && (block.owner.id !== owner.id || block.owner.serverId !== owner.serverId || block.owner.directory !== owner.directory)) {
+        release();
+        block = undefined;
+      }
       if (!block) {
         const paths = timeline.parse(code);
         if (!paths) return null;
@@ -174,7 +194,8 @@ module.exports = plugin.defineWindow((ctx) => {
         const pairs = paths.map((pair, index) => ({
           ...pair, index, key: `${id}:${index}`, split: 0.5, width: 16, height: 10,
         }));
-        block = { id, owner, code, pairs };
+        const local = owner.serverId === "local" || ctx.services.Servers.Endpoint(owner.serverId)?.sameMachine;
+        block = { id, owner, code, pairs, remote: !local };
         blocks.set(code, block);
         task.spawn(load, block);
       }
@@ -190,8 +211,9 @@ module.exports = plugin.defineWindow((ctx) => {
       const { block, index, zoom } = gallery;
       const pairs = block.pairs;
       const pair = pairs[index];
+      const state = status(pair);
       const { width, height } = timeline.fit(pair, Math.max(200, (bounds?.width || 1024) - 88), Math.max(160, (bounds?.height || 768) - 190), zoom);
-      const version = [pair.key, width, height, status(pair), changed.Version()];
+      const version = [pair.key, width, height, state, changed.Version()];
       return view.Memo("gallery", version.join(":"), () => {
         const move = delta => {
           gallery = { block, index: (index + delta + pairs.length) % pairs.length, zoom: 1 };

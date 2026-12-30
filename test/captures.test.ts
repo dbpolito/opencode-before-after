@@ -6,6 +6,22 @@ const owner = { id: "ses_example", serverId: "local" };
 const pair = { before: "old.png", after: "new.png" };
 const active = () => true;
 
+test("remote images use the active server's file route with the session workspace", () => {
+  const server = { EncodeUri: encodeURIComponent };
+  const path = ".screenshots/old #1+%?.png";
+  const directory = "/home/dev/Site & Docs";
+  const src = captures.remoteSource(server, directory, path);
+  expect(src).toBe("/api/fs/read/.screenshots%2Fold%20%231%2B%25%3F.png?location%5Bdirectory%5D=%2Fhome%2Fdev%2FSite%20%26%20Docs");
+  expect(() => captures.remoteSource(server, "", path)).toThrow("Missing remote workspace");
+});
+
+test("native image dimensions must match before the slider is enabled", () => {
+  const desktop = { width: 1440, height: 900 };
+  expect(captures.imageSize(desktop, desktop)).toEqual(desktop);
+  expect(() => captures.imageSize(desktop, { ...desktop, width: 720 })).toThrow("must match");
+  expect(() => captures.imageSize({ width: 8192, height: 8192 }, desktop)).toThrow("Unsupported");
+});
+
 function fixture() {
   const workspace = new Map([[pair.before, png], [pair.after, png]]);
   const saved = new Map<string, Buffer>();

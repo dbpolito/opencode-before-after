@@ -7,8 +7,7 @@ function dimensions(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint32(16);
   const height = view.getUint32(20);
-  if (!width || !height || width > 8192 || height > 8192 || width * height > 16_000_000)
-    throw new Error("Unsupported PNG dimensions.");
+  checkSize(width, height);
   if (view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452)
     throw new Error("Invalid PNG header.");
   for (let offset = 33; offset + 12 <= bytes.length; offset += 12 + view.getUint32(offset)) {
@@ -17,6 +16,25 @@ function dimensions(bytes) {
     if (type === 0x49454e44 && offset + 12 === bytes.length) return { width, height };
   }
   throw new Error("Incomplete PNG screenshot.");
+}
+
+function checkSize(width, height) {
+  if (!width || !height || width > 8192 || height > 8192 || width * height > 16_000_000)
+    throw new Error("Unsupported PNG dimensions.");
+}
+
+// The same signed-in image source as Rune's Media plugin. Resolve the file
+// relative to this session's root, never to a directory supplied in Markdown.
+function remoteSource(server, directory, path) {
+  if (!directory) throw new Error("Missing remote workspace directory.");
+  return `/api/fs/read/${server.EncodeUri(path)}?location%5Bdirectory%5D=${server.EncodeUri(directory)}`;
+}
+
+function imageSize(before, after) {
+  checkSize(before.width, before.height);
+  if (before.width !== after.width || before.height !== after.height)
+    throw new Error("Before and after PNG dimensions must match.");
+  return { width: before.width, height: before.height };
 }
 
 // Reuse the first saved version of a path within this session. The agent uses
@@ -33,10 +51,7 @@ async function load(services, owner, pair, active) {
     return { bytes, save: folder + path };
   }
   const [before, after] = await Promise.all([read(pair.before), read(pair.after)]);
-  const size = dimensions(before.bytes);
-  const other = dimensions(after.bytes);
-  if (size.width !== other.width || size.height !== other.height)
-    throw new Error("Before and after PNG dimensions must match.");
+  const size = imageSize(dimensions(before.bytes), dimensions(after.bytes));
   return {
     ...size, before: before.bytes, after: after.bytes,
     async save() {
@@ -49,4 +64,4 @@ async function load(services, owner, pair, active) {
   };
 }
 
-module.exports = { load, dimensions };
+module.exports = { load, remoteSource, imageSize };

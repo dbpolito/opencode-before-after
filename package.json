@@ -1,6 +1,6 @@
 {
   "name": "opencode-before-after",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Compare before and after screenshots in OpenCode replies.",
   "license": "MIT",
   "repository": {

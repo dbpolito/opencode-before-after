@@ -4,7 +4,7 @@ export const instructions = `Show UI changes in an interactive Before & After ga
 
 Capture the baseline before editing. For completed work use a known earlier revision in a separate checkout. If there is no reliable baseline, explain that instead of inventing a comparison. Follow the user's instructions about browser access.
 
-Capture the same viewport, scale, data, theme and scroll position after editing. Use still PNGs, at most 4 MiB and 16 megapixels each, with identical pixel dimensions within each pair. Save them inside the current workspace with fresh, unique paths for each change. Copy temporary captures into the workspace if needed. Leave the files available for the first render; do not commit them unless requested.
+Capture the same viewport, scale, data, theme and scroll position after editing. Use still PNGs, at most 4 MiB and 16 megapixels each, with identical pixel dimensions within each pair. Save them inside the current workspace with fresh, unique paths for each change. In a remote session the files must be in the server workspace. Copy temporary captures there if needed. Keep the files available so the user can reopen the comparison; do not commit them unless requested.
 
 In your reply put one fenced before-after block where the gallery belongs. Use the actual workspace-relative paths with forward slashes. Include 1–8 pairs, in display order. The viewport label is optional. Example:
 
