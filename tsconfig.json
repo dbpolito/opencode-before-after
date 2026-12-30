@@ -6,11 +6,9 @@
     "strict": true,
     "allowJs": true,
     "noEmit": true,
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["bun", "node", "vite/client"]
+    "types": ["bun", "node"]
   },
-  "include": ["src", "test", "vite.config.ts"]
+  "include": ["src", "test"]
 }

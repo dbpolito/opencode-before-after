@@ -64,6 +64,7 @@ jobs:
 
       - run: npm install --global npm@11
       - run: bun install --frozen-lockfile
+      - run: bun run build
       - name: Verify the Rune plugin in the npm tarball
         run: |
           npm pack --dry-run --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
@@ -73,7 +74,7 @@ jobs:
           const pkg = JSON.parse(read("package.json"));
           const manifest = pkg.exports["./gui-experimental"].slice(2);
           const [pack] = Object.values(JSON.parse(read(process.env.RUNNER_TEMP + "/pack.json")));
-          for (const path of [manifest, manifest.replace(/plugin\.toml$/, "init.js")]) {
+          for (const path of [pkg.exports["."].slice(2), manifest, manifest.replace(/plugin\.toml$/, "init.js")]) {
             if (!pack.files.some(file => file.path === path)) throw new Error("Missing " + path);
           }
           if (!read(manifest).includes('version = "' + pkg.version + '"')) {

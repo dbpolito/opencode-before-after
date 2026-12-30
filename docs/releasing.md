@@ -1,12 +1,10 @@
 # Releasing Before & After
 
-Use the same version in `package.json` and `plugins/before-after/plugin.toml`. Run `bun install && bun run check`, check `npm publish --dry-run`, then commit and push an annotated tag such as `v0.1.0`. Attach the Rune ZIP to the GitHub release:
+Use the same version in `package.json` and `plugins/before-after/plugin.toml`. Run `bun install && bun run check`, check `npm publish --dry-run`, then commit and push an annotated tag. The npm package includes the server skill and Rune renderer. A ZIP of the GUI folder alone omits the skill.
 
 ```sh
 tag="v$(node -p 'require("./package.json").version')"
-asset_dir="$(mktemp -d)"
-git archive --format=zip --output="$asset_dir/before-after-rune.zip" "${tag}:plugins" before-after
-gh release create "$tag" "$asset_dir/before-after-rune.zip" --verify-tag --generate-notes
+gh release create "$tag" --verify-tag --generate-notes
 ```
 
 ## First npm publication

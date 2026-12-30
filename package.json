@@ -1,7 +1,7 @@
 {
   "name": "opencode-before-after",
-  "version": "0.2.0",
-  "description": "Save and compare before/after screenshots beside an OpenCode session.",
+  "version": "0.4.0",
+  "description": "Compare before and after screenshots in OpenCode replies.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,25 +18,24 @@
   },
   "type": "module",
   "exports": {
+    ".": "./dist/skill.js",
     "./gui-experimental": "./plugins/before-after/plugin.toml"
   },
   "files": [
+    "dist/skill.js",
+    "docs/gallery.md",
     "plugins/before-after"
   ],
   "scripts": {
-    "build": "vite build && bun build src/index.ts src/rpc.ts --target=node --external '@opencode/*' --external zod --outdir dist",
+    "build": "bun build src/skill.ts --target=node --outdir dist",
     "check": "tsc --noEmit && bun test && bun run build",
     "prepublishOnly": "bun run check"
   },
   "devDependencies": {
     "@opencode/plugin": "2.4.4",
-    "effect": "4.1.0",
-    "zod": "^4.0.0",
     "@types/bun": "latest",
     "@types/node": "^24.0.0",
-    "solid-js": "^1.9.0",
-    "typescript": "^5.9.0",
-    "vite": "^7.0.0",
-    "vite-plugin-solid": "^2.11.0"
+    "effect": "4.1.0",
+    "typescript": "^5.9.0"
   }
 }

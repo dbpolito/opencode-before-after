@@ -1,31 +1,33 @@
 # Before & After
 
-Compare screenshots beside your OpenCode conversation. Drag the divider to see what changed at each screen size.
+Each before-and-after pair appears as a separate image in the reply. Click one to open it full screen, then drag the divider to see what changed.
 
-[npm](https://www.npmjs.com/package/opencode-before-after) · [Agent tool](https://github.com/dbpolito/opencode-before-after/blob/main/docs/tools.md) · [MIT license](https://github.com/dbpolito/opencode-before-after/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/opencode-before-after) · [Gallery syntax](https://github.com/dbpolito/opencode-before-after/blob/v0.4.0/docs/gallery.md) · [MIT license](LICENSE)
 
-![Before & After in Rune, comparing the settings page beside the conversation](https://raw.githubusercontent.com/dbpolito/opencode-before-after/main/screenshots/rune-desktop.png)
+![Desktop and mobile comparisons side by side in an OpenCode reply](https://raw.githubusercontent.com/dbpolito/opencode-before-after/v0.4.0/screenshots/rune-timeline.png)
 
 ## Install
 
-Run this on the machine running OpenCode Dev (Rune). Use a local workspace with Node.js 24 or later on the app’s `PATH`.
+Use OpenCode Desktop (Rune) with GUI plugin contract 1.22 or later and a local workspace.
 
 ```sh
 opencode plugin add opencode-before-after
 ```
 
-Approve `process` so Before & After can run Node.js to save and load screenshots locally. To update, run `opencode plugin update opencode-before-after`.
+The plugin includes the **Before & After** skill, which teaches the agent how to capture screenshots and show a gallery in its reply. Rune saves the screenshots directly, so you no longer need Node.js or the `process` permission.
 
 ## Compare a change
 
 Ask your agent in a local session:
 
-> Capture /settings at 1440×900 and 390×844 before editing. Tighten the spacing, capture both sizes again with the same data and theme, and save both pairs to Before & After.
+> Use the before-after skill. Capture /settings at 1440×900 and 390×844 before editing. Tighten the spacing, capture both sizes again with the same data and theme, and show both comparisons in your reply.
 
-Click the pill above the composer or run `/before-after`. Each pair gets a card. The plugin saves copies of the PNGs locally with the session.
+Use **‹** and **›** to move between comparisons, **−**, **+**, and **Fit** to zoom, or **Before**, **Split**, and **After** to switch views. Press Escape to return to the reply.
+
+Keep the originals until the gallery has rendered. Rune saves a local copy on first display, scoped to the session and file path. Use new filenames for each change. If the plugin reaches its 64 MiB storage limit, the gallery warns you to keep the originals.
 
 ## Upgrading from an older install
 
-If you installed a ZIP, move `before-after` out of Rune's `plugins` folder and reload plugins. The manual copy takes priority over npm. Leave `plugin-data` in place.
+Run `opencode plugin update opencode-before-after`. If you installed a ZIP, move `before-after` out of Rune's `plugins` folder and reload plugins. The new renderer accepts workspace paths only. Old ID blocks display as code; the update leaves existing saved files on disk.
 
 For Electron, use [opencode-before-after@0.1.2](https://github.com/dbpolito/opencode-before-after/tree/v0.1.2).
